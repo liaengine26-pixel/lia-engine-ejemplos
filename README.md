@@ -44,6 +44,10 @@ Necesitás una clave de LIA Engine (50 verificaciones gratis, sin tarjeta: [liae
 | Python | [`python/pedidos.py`](python/pedidos.py) | `pip install openai` y `python pedidos.py` |
 | Node 18+ | [`node/pedidos.mjs`](node/pedidos.mjs) | `node pedidos.mjs` |
 | curl | [`curl/pedidos.sh`](curl/pedidos.sh) | `sh pedidos.sh` |
+| Postman, Insomnia, Bruno | [`clientes-api/LIA-Engine.postman_collection.json`](clientes-api/LIA-Engine.postman_collection.json) | Importá la colección y completá `lia_api_key` e `ia_api_key` |
+| VS Code o JetBrains | [`clientes-api/pedidos.http`](clientes-api/pedidos.http) | Abrilo y tocá «Send Request» |
+
+¿Usás otro cliente de API? Casi todos importan comandos curl: pegá el de [`curl/pedidos.sh`](curl/pedidos.sh).
 
 Las claves van en variables de entorno: `LIA_API_KEY` (la de LIA Engine) e `IA_API_KEY` (la de tu IA). No las pongas en el código.
 
