@@ -1,0 +1,66 @@
+{
+  "info": {
+    "name": "LIA Engine · ejemplos",
+    "description": "Pedidos a tu IA a través de LIA Engine, con reglas que LIA comprueba en cada registro. Completá las variables lia_api_key (tu clave de LIA Engine, en https://liaengine.com/consola) e ia_api_key (la clave de tu IA). LIA responde 200 cuando certifica y 422 cuando no: en los dos casos el cuerpo trae liaCertification.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "https://liaengine.com/v1" },
+    { "key": "lia_api_key", "value": "lia_..." },
+    { "key": "ia_api_key", "value": "sk-..." },
+    { "key": "proveedor", "value": "openai" },
+    { "key": "modelo", "value": "gpt-4o-mini" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [ { "key": "token", "value": "{{lia_api_key}}", "type": "string" } ]
+  },
+  "item": [
+    {
+      "name": "Pedidos con stock y horario (no certifica: el pedido 2 no cumple)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-lia-proveedor", "value": "{{proveedor}}" },
+          { "key": "x-upstream-api-key", "value": "{{ia_api_key}}" }
+        ],
+        "url": "{{base_url}}/chat/completions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"model\": \"{{modelo}}\",\n  \"messages\": [{\"role\": \"user\", \"content\": \"Armá los pedidos de hoy. Devolveme un JSON con la lista items: producto, cantidad, stock y entrega (hh:mm).\"}],\n  \"lia\": {\n    \"datos\": [\n      {\"producto\": \"yerba\", \"cantidad\": 6, \"stock\": 10, \"entrega\": \"09:30\"},\n      {\"producto\": \"azúcar\", \"cantidad\": 12, \"stock\": 8, \"entrega\": \"19:00\"}\n    ],\n    \"clave\": \"producto\",\n    \"reglas\": [\n      {\"tipo\": \"cobertura\"},\n      {\"tipo\": \"campos\", \"campos\": [\"producto\", \"cantidad\", \"stock\", \"entrega\"]},\n      {\"tipo\": \"comparar\", \"campo\": \"cantidad\", \"op\": \"<=\", \"otro\": \"stock\"},\n      {\"tipo\": \"rango\", \"campo\": \"entrega\", \"min\": \"08:00\", \"max\": \"18:00\"}\n    ]\n  }\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const lc = pm.response.json().liaCertification;",
+              "pm.test('vuelve liaCertification', () => pm.expect(lc).to.be.an('object'));",
+              "console.log('estado:', lc.status);",
+              "(lc.reglas || []).forEach(r => console.log(r.resultado, r.tipo, r.detalle || ''));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pedidos que cumplen (certifica)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-lia-proveedor", "value": "{{proveedor}}" },
+          { "key": "x-upstream-api-key", "value": "{{ia_api_key}}" }
+        ],
+        "url": "{{base_url}}/chat/completions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"model\": \"{{modelo}}\",\n  \"messages\": [{\"role\": \"user\", \"content\": \"Armá los pedidos de hoy. Devolveme un JSON con la lista items: producto, cantidad, stock y entrega (hh:mm).\"}],\n  \"lia\": {\n    \"datos\": [\n      {\"producto\": \"yerba\", \"cantidad\": 6, \"stock\": 10, \"entrega\": \"09:30\"},\n      {\"producto\": \"azúcar\", \"cantidad\": 5, \"stock\": 8, \"entrega\": \"16:00\"}\n    ],\n    \"clave\": \"producto\",\n    \"reglas\": [\n      {\"tipo\": \"cobertura\"},\n      {\"tipo\": \"campos\", \"campos\": [\"producto\", \"cantidad\", \"stock\", \"entrega\"]},\n      {\"tipo\": \"comparar\", \"campo\": \"cantidad\", \"op\": \"<=\", \"otro\": \"stock\"},\n      {\"tipo\": \"rango\", \"campo\": \"entrega\", \"min\": \"08:00\", \"max\": \"18:00\"}\n    ]\n  }\n}"
+        }
+      }
+    }
+  ]
+}
